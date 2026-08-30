@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather API Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="container">
+        <section class="weather-card">
+            <p class="badge">Elite Tech Intern • API Integration</p>
+            <h1>Weather Dashboard</h1>
+            <p class="subtitle">Search any city to get live weather data.</p>
+
+            <form id="weatherForm" class="search-box">
+                <input id="cityInput" type="text" placeholder="Enter city name" required>
+                <button type="submit">Search</button>
+            </form>
+
+            <p id="message" class="message"></p>
+
+            <section id="weatherResult" class="result hidden">
+                <div class="location">
+                    <h2 id="cityName">--</h2>
+                    <p id="countryName">--</p>
+                </div>
+
+                <div class="temperature">
+                    <span id="temperature">--</span>°C
+                </div>
+
+                <p id="condition" class="condition">--</p>
+
+                <div class="details">
+                    <div>
+                        <span>💧</span>
+                        <strong id="humidity">--</strong>
+                        <small>Humidity</small>
+                    </div>
+                    <div>
+                        <span>💨</span>
+                        <strong id="windSpeed">--</strong>
+                        <small>Wind Speed</small>
+                    </div>
+                    <div>
+                        <span>☁️</span>
+                        <strong id="cloudCover">--</strong>
+                        <small>Cloud Cover</small>
+                    </div>
+                </div>
+            </section>
+        </section>
+
+        <footer>
+            Data from Open-Meteo • Built with HTML, CSS & JavaScript
+        </footer>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
