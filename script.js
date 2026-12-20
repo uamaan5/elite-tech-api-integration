@@ -38,42 +38,52 @@ function renderWeather(){
   updateAnimations(c.weather_code);drawChart();renderAlerts();renderAssistantWelcome();
 }
 function drawChart(){
-  if(!latestWeather)return;const canvas=$("temperatureChart"),rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
-  if(!rect.width)return;canvas.width=rect.width*dpr;canvas.height=rect.height*dpr;
-  const ctx=canvas.getContext("2d");ctx.scale(dpr,dpr);const w=rect.width,h=rect.height;
-  const times=latestWeather.hourly.time.slice(0,24),values=latestWeather.hourly.temperature_2m.slice(0,24);
-  const min=Math.floor(Math.min(...values)-2),max=Math.ceil(Math.max(...values)+2),left=34,right=12,top=15,bottom=28;
-  const x=i=>left+i*(w-left-right)/(values.length-1),y=v=>top+(max-v)*(h-top-bottom)/(max-min||1);
+  if(!latestWeather)return;
+  const canvas=$("temperatureChart"),wrap=canvas.parentElement,rect=wrap.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+  if(rect.width<40||rect.height<40){requestAnimationFrame(drawChart);return}
+  const w=rect.width,h=rect.height;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+"px";canvas.style.height=h+"px";
+  const ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  const times=latestWeather.hourly.time.slice(0,24),raw=latestWeather.hourly.temperature_2m.slice(0,24);
+  if(!times.length||!raw.length){$("chartLegend").textContent="Hourly forecast is currently unavailable.";return}
+  const values=raw.map(v=>isCelsius?v:v*9/5+32),unit=isCelsius?"°C":"°F";
+  const min=Math.floor(Math.min(...values)-2),max=Math.ceil(Math.max(...values)+2),left=42,right=14,top=18,bottom=34;
+  const x=i=>left+i*(w-left-right)/Math.max(1,values.length-1),y=v=>top+(max-v)*(h-top-bottom)/Math.max(1,max-min);
   const light=document.body.classList.contains("light-theme"),grid=light?"rgba(30,50,90,.13)":"rgba(210,225,255,.14)",label=light?"#64718d":"#9aa9c7";
-  ctx.font="10px DM Sans";ctx.strokeStyle=grid;ctx.fillStyle=label;ctx.lineWidth=1;
-  for(let i=0;i<4;i++){const val=min+(max-min)*i/3,yy=y(val);ctx.beginPath();ctx.moveTo(left,yy);ctx.lineTo(w-right,yy);ctx.stroke();ctx.fillText(Math.round(max-(max-min)*i/3)+"°",2,yy+3)}
-  const gradient=ctx.createLinearGradient(0,top,0,h-bottom);gradient.addColorStop(0,"rgba(139,228,232,.28)");gradient.addColorStop(1,"rgba(139,228,232,0)");
-  ctx.beginPath();values.forEach((v,i)=>i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)));ctx.lineTo(x(values.length-1),h-bottom);ctx.lineTo(x(0),h-bottom);ctx.closePath();ctx.fillStyle=gradient;ctx.fill();
-  ctx.beginPath();values.forEach((v,i)=>i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)));ctx.strokeStyle="#8be4e8";ctx.lineWidth=2.5;ctx.stroke();
-  values.forEach((v,i)=>{if(i%4===0||i===values.length-1){ctx.fillStyle="#8be4e8";ctx.beginPath();ctx.arc(x(i),y(v),3,0,Math.PI*2);ctx.fill();ctx.fillStyle=label;ctx.fillText(times[i].slice(11,16),x(i)-13,h-7)}});
-  $("chartLegend").textContent="Hourly temperature · "+(isCelsius?"°C":"°F");
-  if(!isCelsius){ctx.clearRect(0,0,w,h);drawChartInFahrenheit(ctx,w,h,times,values,min,max,left,right,top,bottom,label,grid)}
-}
-function drawChartInFahrenheit(ctx,w,h,times,raw,minC,maxC,left,right,top,bottom,label,grid){
-  const vals=raw.map(v=>v*9/5+32),min=Math.floor(minC*9/5+32),max=Math.ceil(maxC*9/5+32),x=i=>left+i*(w-left-right)/(vals.length-1),y=v=>top+(max-v)*(h-top-bottom)/(max-min||1);
-  ctx.font="10px DM Sans";ctx.strokeStyle=grid;ctx.fillStyle=label;for(let i=0;i<4;i++){let yy=top+(h-top-bottom)*i/3;ctx.beginPath();ctx.moveTo(left,yy);ctx.lineTo(w-right,yy);ctx.stroke();ctx.fillText(Math.round(max-(max-min)*i/3)+"°",2,yy+3)}
-  const grad=ctx.createLinearGradient(0,top,0,h-bottom);grad.addColorStop(0,"rgba(139,228,232,.28)");grad.addColorStop(1,"rgba(139,228,232,0)");
-  ctx.beginPath();vals.forEach((v,i)=>i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)));ctx.lineTo(x(vals.length-1),h-bottom);ctx.lineTo(x(0),h-bottom);ctx.closePath();ctx.fillStyle=grad;ctx.fill();
-  ctx.beginPath();vals.forEach((v,i)=>i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)));ctx.strokeStyle="#8be4e8";ctx.lineWidth=2.5;ctx.stroke();
-  vals.forEach((v,i)=>{if(i%4===0||i===vals.length-1){ctx.fillStyle="#8be4e8";ctx.beginPath();ctx.arc(x(i),y(v),3,0,Math.PI*2);ctx.fill();ctx.fillStyle=label;ctx.fillText(times[i].slice(11,16),x(i)-13,h-7)}})
+  ctx.font="11px DM Sans";ctx.lineWidth=1;ctx.strokeStyle=grid;ctx.fillStyle=label;
+  for(let i=0;i<5;i++){const val=min+(max-min)*i/4,yy=y(val);ctx.beginPath();ctx.moveTo(left,yy);ctx.lineTo(w-right,yy);ctx.stroke();ctx.fillText(Math.round(max-(max-min)*i/4)+unit,2,yy+4)}
+  const grad=ctx.createLinearGradient(0,top,0,h-bottom);grad.addColorStop(0,"rgba(139,228,232,.3)");grad.addColorStop(1,"rgba(139,228,232,0)");
+  ctx.beginPath();values.forEach((v,i)=>i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)));ctx.lineTo(x(values.length-1),h-bottom);ctx.lineTo(x(0),h-bottom);ctx.closePath();ctx.fillStyle=grad;ctx.fill();
+  ctx.beginPath();values.forEach((v,i)=>i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)));ctx.strokeStyle="#8be4e8";ctx.lineWidth=3;ctx.lineJoin="round";ctx.stroke();
+  values.forEach((v,i)=>{if(i%3===0||i===values.length-1){ctx.fillStyle="#8be4e8";ctx.beginPath();ctx.arc(x(i),y(v),3.5,0,Math.PI*2);ctx.fill();ctx.fillStyle=label;ctx.fillText(times[i].slice(11,16),x(i)-14,h-10)}});
+  $("chartLegend").textContent="Move your pointer over the chart to inspect hourly temperatures · "+unit;
+  canvas.onmousemove=e=>{const box=canvas.getBoundingClientRect(),px=e.clientX-box.left,index=Math.max(0,Math.min(values.length-1,Math.round((px-left)/(w-left-right)*(values.length-1))));$("chartLegend").textContent=times[index].replace("T"," ")+" · "+Math.round(values[index])+unit};
+  canvas.onmouseleave=()=>{$("chartLegend").textContent="Move your pointer over the chart to inspect hourly temperatures · "+unit};
 }
 function aqiLabel(v){if(v<=20)return["Good","Air quality is good. Enjoy outdoor activities."];if(v<=40)return["Fair","Air quality is acceptable for most people."];if(v<=60)return["Moderate","Sensitive people may consider reducing prolonged outdoor exertion."];if(v<=80)return["Poor","Consider limiting prolonged outdoor activity, especially if sensitive."];if(v<=100)return["Very poor","Reduce outdoor exertion and follow local air-quality guidance."];return["Extremely poor","Avoid strenuous outdoor activity and follow local health guidance."]}
 async function loadAirQuality(loc){
-  $("aqiStatus").textContent="Loading AQI";$("aqiValue").textContent="--";
+  $("aqiStatus").textContent="Loading";$("aqiValue").textContent="…";$("aqiAdvice").textContent="Fetching the latest air-quality readings for this location.";
+  $("pm25").textContent="--";$("pm10").textContent="--";$("ozone").textContent="--";
   try{
-    const url=new URL("https://air-quality-api.open-meteo.com/v1/air-quality");url.search=new URLSearchParams({latitude:loc.latitude,longitude:loc.longitude,current:"european_aqi,pm2_5,pm10,ozone",hourly:"european_aqi,pm2_5,pm10,ozone",timezone:"auto",forecast_days:"1"});
-    const res=await fetch(url);if(!res.ok)throw new Error("Air quality service unavailable");const data=await res.json();latestAir=data;
-    const idx=data.hourly.time.findIndex(t=>t===data.current?.time);const i=idx>=0?idx:0;
-    const aqi=data.current?.european_aqi??data.hourly.european_aqi[i],pm25=data.current?.pm2_5??data.hourly.pm2_5[i],pm10=data.current?.pm10??data.hourly.pm10[i],ozone=data.current?.ozone??data.hourly.ozone[i];
-    const [label,advice]=aqiLabel(aqi??0);$("aqiValue").textContent=aqi??"N/A";$("aqiStatus").textContent=aqi==null?"Unavailable":label;
-    $("aqiAdvice").textContent=aqi==null?"No AQI value is available for this location.":advice;
-    $("pm25").textContent=pm25==null?"--":pm25+" µg/m³";$("pm10").textContent=pm10==null?"--":pm10+" µg/m³";$("ozone").textContent=ozone==null?"--":ozone+" µg/m³";
-  }catch(e){latestAir=null;$("aqiStatus").textContent="Unavailable";$("aqiAdvice").textContent="Air quality data could not be loaded. Please try again later."}
+    const url=new URL("https://air-quality-api.open-meteo.com/v1/air-quality");
+    url.search=new URLSearchParams({latitude:loc.latitude,longitude:loc.longitude,hourly:"european_aqi,pm2_5,pm10,ozone",timezone:"auto",forecast_days:"1"});
+    const res=await fetch(url);if(!res.ok)throw new Error("Air quality API returned "+res.status);
+    const data=await res.json();if(!data.hourly?.time?.length)throw new Error("No hourly air-quality readings returned");
+    const target=latestWeather?.current?.time||data.hourly.time[0];
+    let index=data.hourly.time.findIndex(t=>t===target);
+    if(index<0){const targetHour=target.slice(0,13);index=data.hourly.time.findIndex(t=>t.slice(0,13)===targetHour)}
+    if(index<0)index=0;
+    latestAir={aqi:data.hourly.european_aqi?.[index],pm25:data.hourly.pm2_5?.[index],pm10:data.hourly.pm10?.[index],ozone:data.hourly.ozone?.[index]};
+    const aqi=latestAir.aqi;
+    if(aqi==null)throw new Error("AQI reading is not available for this hour");
+    const [label,advice]=aqiLabel(aqi);
+    $("aqiValue").textContent=Math.round(aqi);$("aqiStatus").textContent=label;$("aqiAdvice").textContent=advice;
+    $("pm25").textContent=latestAir.pm25==null?"--":Number(latestAir.pm25).toFixed(1)+" µg/m³";
+    $("pm10").textContent=latestAir.pm10==null?"--":Number(latestAir.pm10).toFixed(1)+" µg/m³";
+    $("ozone").textContent=latestAir.ozone==null?"--":Number(latestAir.ozone).toFixed(1)+" µg/m³";
+  }catch(e){
+    latestAir=null;$("aqiStatus").textContent="Unavailable";$("aqiValue").textContent="N/A";
+    $("aqiAdvice").textContent="Air-quality readings could not be loaded right now. Weather forecasts are still available. "+e.message;
+  }
 }
 function renderAlerts(){
   const c=latestWeather.current,d=latestWeather.daily,alerts=[],rain=d.precipitation_probability_max[0]??0,wind=c.wind_speed_10m;
@@ -92,7 +102,7 @@ function answerQuestion(question){
   if(/temperature|hot|cold|warm|weather|outside/.test(q))return `It is currently ${Math.round(temp)}°C and ${info(c.weather_code)[0].toLowerCase()}. It feels like ${Math.round(c.apparent_temperature)}°C, with wind around ${Math.round(wind)} km/h.`;
   if(/wear|clothes|dress|jacket/.test(q))return temp>=30?"Choose light, breathable clothing and stay hydrated.":temp<=12?"A warm layer or jacket would be useful today.":"Light comfortable clothing should work; consider an extra layer if you will be out late.";
   if(/wind/.test(q))return `Wind speed is around ${Math.round(wind)} km/h. ${wind>=30?"It may feel quite breezy.":"Winds look relatively calm."}`;
-  if(/air|aqi|pollution/.test(q))return latestAir?`The current displayed European AQI is ${$("aqiValue").textContent} (${$("aqiStatus").textContent}). ${$("aqiAdvice").textContent}`:"Air quality data is not available yet.";
+  if(/air|aqi|pollution/.test(q))return latestAir?`The current displayed European AQI is ${Math.round(latestAir.aqi)} (${ $("aqiStatus").textContent }). PM2.5 is ${latestAir.pm25??"unavailable"} µg/m³.`:"Air quality data is not available yet.";
   if(/tomorrow/.test(q))return `Tomorrow's forecast: ${info(d.weather_code[1])[0]}, with a high of ${Math.round(d.temperature_2m_max[1])}°C and low of ${Math.round(d.temperature_2m_min[1])}°C. Rain chance: ${d.precipitation_probability_max[1]??0}%.`;
   return `For ${latestLocation.name}, it is ${Math.round(temp)}°C with ${info(c.weather_code)[0].toLowerCase()}. Today's rain chance is ${rain}% and wind speed is ${Math.round(wind)} km/h. Try asking about rain, tomorrow, air quality or what to wear.`;
 }
