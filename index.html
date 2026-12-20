@@ -3,60 +3,86 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Weather API Dashboard</title>
+    <meta name="theme-color" content="#101a35">
+    <meta name="description" content="A modern weather dashboard with live conditions, a five-day forecast and city comparison.">
+    <title>SkyCast — Weather Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <main class="container">
-        <section class="weather-card">
-            <p class="badge">Elite Tech Intern • API Integration</p>
-            <h1>Weather Dashboard</h1>
-            <p class="subtitle">Search any city to get live weather data.</p>
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+    <main class="app-shell">
+        <header class="topbar">
+            <a class="brand" href="#" aria-label="SkyCast home"><span class="brand-icon">✦</span> skycast</a>
+            <div class="topbar-right">
+                <span class="live-pill"><span></span> LIVE WEATHER</span>
+                <button id="unitToggle" class="unit-toggle" type="button" aria-label="Switch temperature unit">°C <span>/</span> °F</button>
+            </div>
+        </header>
 
+        <section class="hero">
+            <div>
+                <p class="eyebrow">YOUR WEATHER, REIMAGINED</p>
+                <h1>Find your <span>forecast.</span></h1>
+                <p class="hero-copy">A little more clarity for wherever the day takes you.</p>
+            </div>
             <form id="weatherForm" class="search-box">
-                <input id="cityInput" type="text" placeholder="Enter city name" required>
-                <button type="submit">Search</button>
+                <span class="search-icon">⌕</span>
+                <input id="cityInput" type="text" placeholder="Search a city..." autocomplete="off" aria-label="City name" required>
+                <button id="searchButton" type="submit">Explore <span>↗</span></button>
+                <button id="locationButton" class="location-button" type="button" aria-label="Use my location" title="Use my location">◎</button>
             </form>
-
-            <p id="message" class="message"></p>
-
-            <section id="weatherResult" class="result hidden">
-                <div class="location">
-                    <h2 id="cityName">--</h2>
-                    <p id="countryName">--</p>
-                </div>
-
-                <div class="temperature">
-                    <span id="temperature">--</span>°C
-                </div>
-
-                <p id="condition" class="condition">--</p>
-
-                <div class="details">
-                    <div>
-                        <span>💧</span>
-                        <strong id="humidity">--</strong>
-                        <small>Humidity</small>
-                    </div>
-                    <div>
-                        <span>💨</span>
-                        <strong id="windSpeed">--</strong>
-                        <small>Wind Speed</small>
-                    </div>
-                    <div>
-                        <span>☁️</span>
-                        <strong id="cloudCover">--</strong>
-                        <small>Cloud Cover</small>
-                    </div>
-                </div>
-            </section>
+            <div id="cityChoices" class="city-choices hidden"></div>
+            <p id="message" class="message" role="status" aria-live="polite">Try a city like Delhi, Tokyo or London.</p>
         </section>
 
-        <footer>
-            Data from Open-Meteo • Built with HTML, CSS & JavaScript
-        </footer>
-    </main>
+        <section id="weatherResult" class="dashboard hidden" aria-live="polite">
+            <article class="current-card panel">
+                <div class="current-top">
+                    <div>
+                        <p class="eyebrow">CURRENT WEATHER</p>
+                        <h2 id="cityName">--</h2>
+                        <p id="countryName" class="muted">--</p>
+                    </div>
+                    <div id="weatherIcon" class="weather-icon" aria-hidden="true">☀️</div>
+                </div>
+                <div class="current-main">
+                    <div class="temperature"><span id="temperature">--</span><sup id="temperatureUnit">°C</sup></div>
+                    <div>
+                        <p id="condition" class="condition">--</p>
+                        <p id="feelsLike" class="muted">Feels like --</p>
+                    </div>
+                </div>
+                <div class="sun-row">
+                    <span>☀ Sunrise <strong id="sunrise">--</strong></span>
+                    <span>☾ Sunset <strong id="sunset">--</strong></span>
+                </div>
+                <p id="updatedAt" class="updated-at">Live data · Open-Meteo</p>
+            </article>
 
+            <article class="metrics-grid">
+                <div class="metric-card panel"><span class="metric-icon">💧</span><p>Humidity</p><strong id="humidity">--</strong><small>Relative humidity</small></div>
+                <div class="metric-card panel"><span class="metric-icon">〰️</span><p>Wind speed</p><strong id="windSpeed">--</strong><small>At your location</small></div>
+                <div class="metric-card panel"><span class="metric-icon">☁️</span><p>Cloud cover</p><strong id="cloudCover">--</strong><small>Sky coverage</small></div>
+                <div class="metric-card panel"><span class="metric-icon">☂️</span><p>Rain chance</p><strong id="rainChance">--</strong><small>Today's maximum</small></div>
+            </article>
+
+            <article class="forecast-card panel">
+                <div class="section-heading"><div><p class="eyebrow">PLAN AHEAD</p><h3>5-day forecast</h3></div><span class="section-note">UPCOMING DAYS</span></div>
+                <div id="forecast" class="forecast-list"></div>
+            </article>
+
+            <article class="insight-card panel">
+                <div class="insight-symbol">✧</div>
+                <div><p class="eyebrow">SKYCAST SUGGESTION</p><h3 id="adviceTitle">A note for your day</h3><p id="weatherAdvice">Your weather insight will appear here.</p></div>
+            </article>
+        </section>
+
+        <footer><span>✦ SKYCAST</span><span>Made with Open-Meteo API · HTML · CSS · JavaScript</span></footer>
+    </main>
     <script src="script.js"></script>
 </body>
 </html>
