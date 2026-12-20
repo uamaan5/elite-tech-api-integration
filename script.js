@@ -174,17 +174,8 @@ locationButton.addEventListener("click", () => {
         return;
     }
     showMessage("Getting your location...");
-    navigator.geolocation.getCurrentPosition(async position => {
-        try {
-            const {latitude, longitude} = position.coords;
-            const response = await fetch(`https://geocoding-api.open-meteo.com/v1/reverse?latitude=${latitude}&longitude=${longitude}&language=en&format=json`);
-            const data = await response.json();
-            const place = data.results?.[0] || {name:"Your location",latitude,longitude,country:"Current location"};
-            place.latitude = latitude;
-            place.longitude = longitude;
-            loadWeather(place);
-        } catch {
-            loadWeather({name:"Your location",latitude:position.coords.latitude,longitude:position.coords.longitude,country:"Current location"});
-        }
+    navigator.geolocation.getCurrentPosition(position => {
+        const {latitude, longitude} = position.coords;
+        loadWeather({name:"Your location",latitude,longitude,country:"Current location"});
     }, () => showMessage("Location access was denied. You can search for a city instead.", true), {timeout:10000});
 });
