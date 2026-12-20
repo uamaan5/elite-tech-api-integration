@@ -66,10 +66,10 @@ function aqiLabel(v){if(v<=20)return["Good","Air quality is good. Enjoy outdoor 
 async function loadAirQuality(loc){
   $("aqiStatus").textContent="Loading AQI";$("aqiValue").textContent="--";
   try{
-    const url=new URL("https://air-quality-api.open-meteo.com/v1/air-quality");url.search=new URLSearchParams({latitude:loc.latitude,longitude:loc.longitude,hourly:"european_aqi,pm2_5,pm10,ozone",timezone:"auto",forecast_days:"1"});
+    const url=new URL("https://air-quality-api.open-meteo.com/v1/air-quality");url.search=new URLSearchParams({latitude:loc.latitude,longitude:loc.longitude,current:"european_aqi,pm2_5,pm10,ozone",hourly:"european_aqi,pm2_5,pm10,ozone",timezone:"auto",forecast_days:"1"});
     const res=await fetch(url);if(!res.ok)throw new Error("Air quality service unavailable");const data=await res.json();latestAir=data;
-    const idx=Math.max(0,data.hourly.time.findIndex(t=>t>=data.current?.time));const i=idx>=0?idx:0;
-    const aqi=data.hourly.european_aqi[i],pm25=data.hourly.pm2_5[i],pm10=data.hourly.pm10[i],ozone=data.hourly.ozone[i];
+    const idx=data.hourly.time.findIndex(t=>t===data.current?.time);const i=idx>=0?idx:0;
+    const aqi=data.current?.european_aqi??data.hourly.european_aqi[i],pm25=data.current?.pm2_5??data.hourly.pm2_5[i],pm10=data.current?.pm10??data.hourly.pm10[i],ozone=data.current?.ozone??data.hourly.ozone[i];
     const [label,advice]=aqiLabel(aqi??0);$("aqiValue").textContent=aqi??"N/A";$("aqiStatus").textContent=aqi==null?"Unavailable":label;
     $("aqiAdvice").textContent=aqi==null?"No AQI value is available for this location.":advice;
     $("pm25").textContent=pm25==null?"--":pm25+" µg/m³";$("pm10").textContent=pm10==null?"--":pm10+" µg/m³";$("ozone").textContent=ozone==null?"--":ozone+" µg/m³";
@@ -103,7 +103,7 @@ async function loadWeather(location){
   try{
     const url=new URL("https://api.open-meteo.com/v1/forecast");url.search=new URLSearchParams({latitude:location.latitude,longitude:location.longitude,current:"temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,cloud_cover,wind_speed_10m",hourly:"temperature_2m",daily:"weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset",timezone:"auto",forecast_days:"5"});
     const res=await fetch(url,{signal});if(!res.ok)throw new Error("Weather service is unavailable. Please try again.");
-    latestWeather=await res.json();latestLocation=location;renderWeather();weatherResult.classList.remove("hidden");showMessage("Weather updated successfully.");
+    latestWeather=await res.json();latestLocation=location;weatherResult.classList.remove("hidden");renderWeather();requestAnimationFrame(drawChart);showMessage("Weather updated successfully.");
     loadAirQuality(location);
   }catch(err){if(err.name!=="AbortError")showMessage(err.message||"Something went wrong. Please try again.",true)}
   finally{searchButton.disabled=false;locationButton.disabled=false}
