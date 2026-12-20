@@ -23,3 +23,40 @@ body.weather-clear{background-image:radial-gradient(ellipse at 50% -20%,#586aa5 
 .weather-icon{animation:floaty 4s ease-in-out infinite}@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}body.weather-rain:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.16;background-image:repeating-linear-gradient(105deg,transparent 0 35px,#b9d8ff 36px,transparent 37px 75px);animation:rainfall 1s linear infinite}@keyframes rainfall{from{background-position:0 0}to{background-position:-70px 160px}}body.weather-snow:before{content:"❄     ·       ❄        ·     ❄";position:fixed;inset:0;pointer-events:none;z-index:-1;color:#fff;opacity:.24;font-size:26px;word-spacing:45px;line-height:100px;animation:snowfall 12s linear infinite}@keyframes snowfall{from{transform:translateY(-80px)}to{transform:translateY(100vh)}}
 @media(max-width:760px){.hero{padding-top:48px}.dashboard{grid-template-columns:1fr}.metrics-grid{grid-template-columns:1fr 1fr}.current-card{min-height:285px}}
 @media(max-width:480px){body{padding:0 15px}.topbar{height:72px}.brand{font-size:22px}.topbar-right{gap:8px}.live-pill{font-size:8px;letter-spacing:.8px}.hero{padding:43px 0 25px}.hero h1{letter-spacing:-1.8px}.search-box{gap:8px;padding-left:12px}.search-box button{padding:12px}.search-box .location-button{width:39px}.current-card{padding:23px 20px}.temperature{font-size:66px}.weather-icon{font-size:47px}.metrics-grid{gap:9px}.metric-card{padding:14px;min-height:135px}.forecast-card,.chart-card,.aqi-card,.alerts-card,.assistant-card{padding:20px 14px}.forecast-list{gap:5px}.forecast-day{padding:12px 3px}.forecast-day .day{font-size:10px}.forecast-day .icon{font-size:22px}.forecast-day .range{font-size:11px}.forecast-day .rain{font-size:9px}.section-note{font-size:8px}.chart-wrap{height:180px}.aqi-main{gap:16px}.aqi-main strong{font-size:40px}.assistant-form{gap:5px;padding-left:10px}.assistant-form button{padding:10px}footer{flex-direction:column;text-align:center}}
+
+
+/* SkyCast feature dashboard refinement */
+#weatherResult.dashboard:not(.hidden){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;gap:18px}
+#weatherResult .current-card,#weatherResult .metrics-grid{min-width:0}
+#weatherResult .forecast-card,#weatherResult .chart-card,#weatherResult .aqi-card,#weatherResult .alerts-card,#weatherResult .assistant-card,#weatherResult .insight-card{grid-column:1/-1;min-width:0}
+#weatherResult .chart-card{padding:26px 28px 20px}
+#weatherResult .chart-wrap{height:270px;min-height:230px;margin-top:8px;overflow:hidden}
+#temperatureChart{width:100%;height:100%;display:block}
+#weatherResult .chart-legend{min-height:18px;margin-top:10px;font-size:12px}
+#weatherResult .aqi-card{background:linear-gradient(135deg,var(--panel),rgba(54,91,135,.25))}
+#weatherResult .aqi-main{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:24px;padding:14px 0 20px}
+#weatherResult .aqi-main>div{padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:var(--soft)}
+#weatherResult .aqi-main strong{font-size:54px;line-height:1.1}
+#weatherResult .aqi-main p{font-size:14px;max-width:520px}
+#weatherResult .aqi-details{gap:12px}
+#weatherResult .aqi-details span{flex:1;min-width:120px;padding:13px 15px;background:var(--soft);border:1px solid var(--line);border-radius:12px}
+#weatherResult .alert-list{grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+#weatherResult .alert-item{min-height:86px;padding:16px}
+#weatherResult .assistant-intro{font-size:14px;margin-bottom:16px}
+#weatherResult .assistant-form{max-width:100%;min-height:58px}
+#weatherResult .assistant-form input{font-size:14px}
+#weatherResult .assistant-answer{min-height:58px;padding:16px;font-size:14px}
+#weatherResult .data-note{font-size:11px}
+@media(max-width:760px){
+ #weatherResult.dashboard:not(.hidden){grid-template-columns:minmax(0,1fr);gap:14px}
+ #weatherResult .chart-wrap{height:230px}
+ #weatherResult .aqi-main{grid-template-columns:110px minmax(0,1fr);gap:14px}
+ #weatherResult .aqi-main strong{font-size:42px}
+}
+@media(max-width:440px){
+ #weatherResult .chart-card,#weatherResult .aqi-card,#weatherResult .alerts-card,#weatherResult .assistant-card{padding:20px 16px}
+ #weatherResult .chart-wrap{height:205px}
+ #weatherResult .aqi-main{grid-template-columns:1fr;gap:12px}
+ #weatherResult .aqi-main>div{display:flex;align-items:baseline;gap:10px}
+ #weatherResult .aqi-details span{min-width:100%}
+}
