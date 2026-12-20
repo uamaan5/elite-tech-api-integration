@@ -55,7 +55,7 @@ function drawChart(){
   if(!isCelsius){ctx.clearRect(0,0,w,h);drawChartInFahrenheit(ctx,w,h,times,values,min,max,left,right,top,bottom,label,grid)}
 }
 function drawChartInFahrenheit(ctx,w,h,times,raw,minC,maxC,left,right,top,bottom,label,grid){
-  const vals=raw.map(v=>v*9/5+32),min=Math.floor(min*9/5+32),max=Math.ceil(maxC*9/5+32),x=i=>left+i*(w-left-right)/(vals.length-1),y=v=>top+(max-v)*(h-top-bottom)/(max-min||1);
+  const vals=raw.map(v=>v*9/5+32),min=Math.floor(minC*9/5+32),max=Math.ceil(maxC*9/5+32),x=i=>left+i*(w-left-right)/(vals.length-1),y=v=>top+(max-v)*(h-top-bottom)/(max-min||1);
   ctx.font="10px DM Sans";ctx.strokeStyle=grid;ctx.fillStyle=label;for(let i=0;i<4;i++){let yy=top+(h-top-bottom)*i/3;ctx.beginPath();ctx.moveTo(left,yy);ctx.lineTo(w-right,yy);ctx.stroke();ctx.fillText(Math.round(max-(max-min)*i/3)+"°",2,yy+3)}
   const grad=ctx.createLinearGradient(0,top,0,h-bottom);grad.addColorStop(0,"rgba(139,228,232,.28)");grad.addColorStop(1,"rgba(139,228,232,0)");
   ctx.beginPath();vals.forEach((v,i)=>i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)));ctx.lineTo(x(vals.length-1),h-bottom);ctx.lineTo(x(0),h-bottom);ctx.closePath();ctx.fillStyle=grad;ctx.fill();
